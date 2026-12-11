@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>Datos en movimiento | Análisis de población</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --page: #f5f6f2;
+            --surface: #fff;
+            --ink: #17251f;
+            --muted: #78827b;
+            --line: #e9ece7;
+            --green: #27765b;
+            --green-light: #dceee4;
+            --mint: #a7d6bd;
+            --orange: #e7a260;
+            --blue: #789cb2;
+            --lilac: #a99ac5;
+            --rose: #d88e87;
+            --shadow: 0 16px 45px rgba(32, 54, 43, .055);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--page);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        a { color: inherit; }
+
+        .topbar {
+            min-height: 76px;
+            padding: 0 max(5vw, 22px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255, 255, 255, .76);
+            backdrop-filter: blur(14px);
+        }
+
+        .brand { display: flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
+        .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: white; background: var(--green); }
+        .top-link { color: var(--muted); font-size: 13px; text-decoration: none; transition: color .2s ease; }
+        .top-link:hover { color: var(--green); }
+
+        main { width: min(1120px, calc(100% - 44px)); margin: 0 auto; padding: 54px 0 72px; }
+
+        .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 29px; animation: rise-in .7s both; }
+        .eyebrow { margin: 0 0 10px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -.055em; }
+        .intro-copy { max-width: 500px; margin: 13px 0 0; color: var(--muted); font-size: 14px; }
+
+        .filter-wrap { flex: 0 0 auto; }
+        .filter-wrap label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 700; }
+        select { min-width: 210px; padding: 11px 36px 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; outline: none; transition: border-color .2s, box-shadow .2s; }
+        select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(39, 118, 91, .12); }
+
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 17px; }
+        .stat, .panel { border: 1px solid rgba(226, 231, 225, .8); border-radius: 17px; background: var(--surface); box-shadow: var(--shadow); }
+        .stat { min-height: 119px; padding: 19px 21px; animation: rise-in .65s both; }
+        .stat:nth-child(2) { animation-delay: .08s; }
+        .stat:nth-child(3) { animation-delay: .16s; }
+        .stat-label { color: var(--muted); font-size: 12px; }
+        .stat-value { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; font-size: 32px; font-weight: 720; letter-spacing: -.06em; }
+        .stat-note { color: var(--muted); font-size: 11px; font-weight: 450; letter-spacing: 0; }
+        .stat-dot { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 99px; background: var(--green); }
+        .stat:nth-child(2) .stat-dot { background: var(--orange); }
+        .stat:nth-child(3) .stat-dot { background: var(--blue); }
+
+        .charts { display: grid; grid-template-columns: 1.1fr .9fr; gap: 17px; }
+        .panel { padding: 23px 24px; min-width: 0; animation: rise-in .7s .2s both; }
+        .panel.wide { grid-column: 1 / -1; animation-delay: .28s; }
+        .panel-heading { display: flex; align-items: start; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+        h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+        .panel-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+        .tag { padding: 5px 9px; border-radius: 99px; background: #f2f5f1; color: var(--muted); font-size: 10px; white-space: nowrap; }
+
+        .age-chart { display: grid; gap: 17px; padding: 3px 0 5px; }
+        .bar-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 12px; }
+        .bar-label span:last-child { color: var(--muted); font-size: 11px; }
+        .track { height: 10px; overflow: hidden; border-radius: 99px; background: #f0f2ee; }
+        .bar { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width 950ms cubic-bezier(.2, .75, .25, 1); }
+
+        .employment-content { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 3vw, 30px); min-height: 198px; }
+        .donut { width: 174px; height: 174px; flex: 0 0 174px; overflow: visible; transform: rotate(-90deg); }
+        .donut-track { fill: none; stroke: #f0f2ee; stroke-width: 15; }
+        .donut-segment { fill: none; stroke-width: 15; stroke-linecap: butt; transition: stroke-dasharray 900ms ease, stroke-dashoffset 900ms ease; }
+        .donut-center { transform: rotate(90deg); transform-origin: 87px 87px; text-anchor: middle; fill: var(--ink); font-size: 23px; font-weight: 700; letter-spacing: -.05em; }
+        .donut-caption { transform: rotate(90deg); transform-origin: 87px 87px; text-anchor: middle; fill: var(--muted); font-size: 9px; }
+        .legend { display: grid; gap: 10px; min-width: 124px; }
+        .legend-item { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 7px; font-size: 10px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .legend-name { color: #536057; }
+        .legend-value { color: var(--ink); font-weight: 700; }
+
+        .town-chart { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 17px; min-height: 174px; padding-top: 8px; }
+        .town { display: flex; height: 165px; flex-direction: column; justify-content: end; align-items: center; gap: 9px; min-width: 0; }
+        .town-count { color: var(--muted); font-size: 10px; font-weight: 650; }
+        .town-track { width: min(52px, 70%); height: 116px; display: flex; align-items: end; overflow: hidden; border-radius: 8px 8px 3px 3px; background: #f0f2ee; }
+        .town-bar { width: 100%; height: 0; border-radius: 7px 7px 2px 2px; background: linear-gradient(180deg, #8bc7a4, var(--green)); transition: height 850ms cubic-bezier(.2, .75, .25, 1); }
+        .town-name { max-width: 100%; color: var(--muted); font-size: 10px; text-align: center; }
+
+        .footnote { display: flex; justify-content: space-between; gap: 18px; margin-top: 18px; color: var(--muted); font-size: 10px; }
+        .loading { position: fixed; right: 20px; bottom: 20px; z-index: 2; padding: 9px 13px; border: 1px solid var(--line); border-radius: 99px; background: white; color: var(--muted); box-shadow: var(--shadow); font-size: 11px; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; }
+        .loading.visible { opacity: 1; transform: translateY(0); }
+
+        @keyframes rise-in { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 720px) {
+            main { padding-top: 38px; }
+            .intro { align-items: stretch; flex-direction: column; }
+            .filter-wrap { align-self: flex-start; }
+            .charts { grid-template-columns: 1fr; }
+            .panel.wide { grid-column: auto; }
+        }
+        @media (max-width: 480px) {
+            .topbar { min-height: 64px; }
+            main { width: calc(100% - 30px); }
+            .stats { grid-template-columns: 1fr; gap: 10px; }
+            .stat { min-height: 0; padding: 14px 17px; }
+            .stat-value { font-size: 27px; }
+            .panel { padding: 19px 16px; }
+            .employment-content { gap: 10px; }
+            .donut { width: 144px; height: 144px; flex-basis: 144px; }
+            .donut-center, .donut-caption { transform-origin: 87px 87px; }
+            .legend { gap: 8px; min-width: 110px; }
+            .legend-item { font-size: 9px; }
+            .town-chart { gap: 9px; }
+            .town-name { font-size: 9px; }
+            .footnote { flex-direction: column; gap: 3px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Volver al inicio">
+            <span class="brand-mark" aria-hidden="true">↗</span>
+            <span>Observatorio local</span>
+        </a>
+        <a class="top-link" href="index.html">← Volver al proyecto</a>
+    </header>
+
+    <main>
+        <section class="intro" aria-labelledby="page-title">
+            <div>
+                <p class="eyebrow">Datos anonimizados · Cádiz</p>
+                <h1 id="page-title">Personas,<br>en perspectiva.</h1>
+                <p class="intro-copy">Una mirada visual a la edad y la situación laboral en cuatro municipios. Los gráficos se animan al cargar y se actualizan al cambiar el municipio.</p>
+            </div>
+            <div class="filter-wrap">
+                <label for="municipality">Explorar municipio</label>
+                <select id="municipality">
+                    <option value="all">Todos los municipios</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="stats" aria-label="Resumen de la selección">
+            <article class="stat">
+                <div class="stat-label"><span class="stat-dot"></span>Personas en la muestra</div>
+                <div class="stat-value"><span id="people-count">0</span><span class="stat-note">registros</span></div>
+            </article>
+            <article class="stat">
+                <div class="stat-label"><span class="stat-dot"></span>Edad media</div>
+                <div class="stat-value"><span id="average-age">0</span><span class="stat-note">años</span></div>
+            </article>
+            <article class="stat">
+                <div class="stat-label"><span class="stat-dot"></span>Municipios</div>
+                <div class="stat-value"><span id="town-count">0</span><span class="stat-note">representados</span></div>
+            </article>
+        </section>
+
+        <section class="charts" aria-label="Gráficos de población">
+            <article class="panel">
+                <div class="panel-heading">
+                    <div><h2>Una muestra intergeneracional</h2><p class="panel-subtitle">Distribución por tramo de edad</p></div>
+                    <span class="tag">Edad</span>
+                </div>
+                <div id="age-chart" class="age-chart" role="img" aria-label="Distribución de personas por tramo de edad"></div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div><h2>Situación laboral</h2><p class="panel-subtitle">Personas por categoría normalizada</p></div>
+                    <span class="tag">Actividad</span>
+                </div>
+                <div class="employment-content">
+                    <svg class="donut" viewBox="0 0 174 174" role="img" aria-label="Gráfico circular de situación laboral">
+                        <circle class="donut-track" cx="87" cy="87" r="65"></circle>
+                        <g id="donut-segments"></g>
+                        <text id="donut-total" class="donut-center" x="87" y="84">0</text>
+                        <text class="donut-caption" x="87" y="103">personas</text>
+                    </svg>
+                    <div id="employment-legend" class="legend" aria-label="Leyenda de situación laboral"></div>
+                </div>
+            </article>
+
+            <article class="panel wide">
+                <div class="panel-heading">
+                    <div><h2>Una muestra con acento local</h2><p class="panel-subtitle">Registros incluidos por municipio</p></div>
+                    <span class="tag">Territorio</span>
+                </div>
+                <div id="town-chart" class="town-chart" role="img" aria-label="Número de registros por municipio"></div>
+            </article>
+        </section>
+
+        <div class="footnote">
+            <span>Fuente: tabla de datos anonimizados · Elaboración visual propia.</span>
+            <span id="source-status">Preparando visualización…</span>
+        </div>
+    </main>
+    <div id="loading" class="loading" role="status" aria-live="polite"></div>
+
+    <script>
+        const fallbackRows = [
+            ["Jerez de la Frontera","Desempleada",42,"30-44"],["Jerez de la Frontera","Activo",55,"45-64"],["Jerez de la Frontera","Estudiante",17,"0-17"],["Jerez de la Frontera","Jubilado",68,"65 o más"],["Jerez de la Frontera","Estudiante",18,"18-29"],["Jerez de la Frontera","Activo",31,"30-44"],["Jerez de la Frontera","Estudiante",15,"0-17"],["Jerez de la Frontera","Desempleado",35,"30-44"],["Jerez de la Frontera","Activa",50,"45-64"],
+            ["Algeciras","Jubilado",64,"45-64"],["Algeciras","Desempleada",19,"18-29"],["Algeciras","Jubilado",77,"65 o más"],["Algeciras","Estudiante",12,"0-17"],["Algeciras","Activo",37,"30-44"],["Algeciras","Estudiante",24,"18-29"],["Algeciras","Activo",46,"45-64"],["Algeciras","Desempleada",33,"30-44"],
+            ["Chiclana de la Frontera","Activo",56,"45-64"],["Chiclana de la Frontera","Desempleada",21,"18-29"],["Chiclana de la Frontera","Activo",28,"18-29"],["Chiclana de la Frontera","Activa",38,"30-44"],["Chiclana de la Frontera","Estudiante",10,"0-17"],["Chiclana de la Frontera","Desempleada",45,"45-64"],["Chiclana de la Frontera","Activo",23,"18-29"],["Chiclana de la Frontera","Jubilada",71,"65 o más"],
+            ["San Fernando","Activo",34,"30-44"],["San Fernando","Desempleada",47,"45-64"],["San Fernando","Estudiante",16,"0-17"],["San Fernando","Activa",59,"45-64"],["San Fernando","Activo",27,"18-29"],["San Fernando","Activa",52,"45-64"],["San Fernando","Activo",25,"18-29"],["San Fernando","Estudiante",14,"0-17"]
+        ];
+        const ageBands = ["0-17", "18-29", "30-44", "45-64", "65 o más"];
+        const jobOrder = ["Activo/a", "Desempleado/a", "Estudiante", "Jubilado/a"];
+        const colors = ["#27765b", "#e7a260", "#789cb2", "#a99ac5"];
+        const chartColors = ["#27765b", "#e7a260", "#789cb2", "#a99ac5", "#d88e87"];
+        let rows = [];
+        let animationTimer;
+
+        function parseCsv(text) {
+            return text.trim().split(/\r?\n/).slice(1).map((line) => {
+                const columns = line.split(",");
+                if (columns.length < 5) return null;
+                return { town: columns[1], job: columns[2], age: Number(columns[3]), band: columns[4] };
+            }).filter((row) => row && row.town && Number.isFinite(row.age));
+        }
+
+        function normalizeJob(job) {
+            if (/^activ[oa]$/i.test(job)) return "Activo/a";
+            if (/^desemplead[oa]$/i.test(job)) return "Desempleado/a";
+            if (/^jubilad[oa]$/i.test(job)) return "Jubilado/a";
+            return job;
+        }
+
+        function animateNumber(element, target, suffix) {
+            const duration = 750;
+            const start = performance.now();
+            function tick(now) {
+                const progress = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                element.textContent = `${Math.round(target * eased)}${suffix || ""}`;
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        function render() {
+            const selectedTown = document.getElementById("municipality").value;
+            const filtered = selectedTown === "all" ? rows : rows.filter((row) => row.town === selectedTown);
+            const ageCounts = ageBands.map((band) => filtered.filter((row) => row.band === band).length);
+            const maxAgeCount = Math.max(...ageCounts, 1);
+            const jobCounts = jobOrder.map((job) => filtered.filter((row) => normalizeJob(row.job) === job).length);
+            const townNames = [...new Set(rows.map((row) => row.town))];
+            const townCounts = townNames.map((town) => ({ town, count: filtered.filter((row) => row.town === town).length }));
+            const averageAge = filtered.length ? filtered.reduce((sum, row) => sum + row.age, 0) / filtered.length : 0;
+
+            animateNumber(document.getElementById("people-count"), filtered.length);
+            animateNumber(document.getElementById("average-age"), Math.round(averageAge));
+            animateNumber(document.getElementById("town-count"), townCounts.filter((town) => town.count).length);
+
+            document.getElementById("age-chart").innerHTML = ageBands.map((band, index) => {
+                const count = ageCounts[index];
+                const percentage = filtered.length ? Math.round(count / filtered.length * 100) : 0;
+                return `<div><div class="bar-label"><span>${band} años</span><span>${count} · ${percentage}%</span></div><div class="track"><div class="bar" data-width="${count / maxAgeCount * 100}" style="background:${chartColors[index]}"></div></div></div>`;
+            }).join("");
+            requestAnimationFrame(() => document.querySelectorAll(".bar").forEach((bar) => { bar.style.width = `${bar.dataset.width}%`; }));
+
+            const circumference = 2 * Math.PI * 65;
+            let offset = 0;
+            document.getElementById("donut-segments").innerHTML = jobCounts.map((count, index) => {
+                const arc = filtered.length ? count / filtered.length * circumference : 0;
+                const segment = `<circle class="donut-segment" cx="87" cy="87" r="65" stroke="${colors[index]}" stroke-dasharray="0 ${circumference}" stroke-dashoffset="${-offset}"></circle>`;
+                offset += arc;
+                return segment;
+            }).join("");
+            requestAnimationFrame(() => {
+                let segmentOffset = 0;
+                document.querySelectorAll(".donut-segment").forEach((segment, index) => {
+                    const arc = filtered.length ? jobCounts[index] / filtered.length * circumference : 0;
+                    segment.style.strokeDasharray = `${arc} ${circumference - arc}`;
+                    segment.style.strokeDashoffset = `${-segmentOffset}`;
+                    segmentOffset += arc;
+                });
+            });
+            document.getElementById("donut-total").textContent = filtered.length;
+            document.getElementById("employment-legend").innerHTML = jobOrder.map((job, index) => {
+                const percentage = filtered.length ? Math.round(jobCounts[index] / filtered.length * 100) : 0;
+                return `<div class="legend-item"><span class="legend-dot" style="background:${colors[index]}"></span><span class="legend-name">${job}</span><span class="legend-value">${percentage}%</span></div>`;
+            }).join("");
+
+            const maxTownCount = Math.max(...townCounts.map((town) => town.count), 1);
+            document.getElementById("town-chart").innerHTML = townCounts.map(({ town, count }) =>
+                `<div class="town"><span class="town-count">${count}</span><div class="town-track"><div class="town-bar" data-height="${count / maxTownCount * 100}%"></div></div><span class="town-name">${town}</span></div>`
+            ).join("");
+            requestAnimationFrame(() => document.querySelectorAll(".town-bar").forEach((bar) => { bar.style.height = bar.dataset.height; }));
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch("datos/Repaso_Anonimizacion_y_Analisis_de_Datos%20-%20Datos%20anonimizados.csv");
+                if (!response.ok) throw new Error(`No se pudo leer el CSV (${response.status})`);
+                rows = parseCsv(await response.text());
+                if (!rows.length) throw new Error("El CSV no contiene registros válidos");
+                document.getElementById("source-status").textContent = "Datos cargados desde el CSV";
+            } catch (error) {
+                rows = fallbackRows.map(([town, job, age, band]) => ({ town, job, age, band }));
+                document.getElementById("source-status").textContent = "Datos integrados · abre con un servidor para sincronizar el CSV";
+            }
+
+            const selector = document.getElementById("municipality");
+            [...new Set(rows.map((row) => row.town))].forEach((town) => {
+                const option = document.createElement("option");
+                option.value = town;
+                option.textContent = town;
+                selector.append(option);
+            });
+            selector.addEventListener("change", render);
+            render();
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
